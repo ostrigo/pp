@@ -2,6 +2,7 @@
 # Ночной бэкап БД Poodle's Plate: консистентная копия через sqlite3 .backup,
 # gzip и хранение 14 последних копий. Запускается по cron от пользователя poodle.
 set -euo pipefail
+umask 077
 
 APP_DIR="${APP_DIR:-/opt/poodleplate}"
 DB_PATH="${DB_PATH:-$APP_DIR/data/poodleplate.db}"

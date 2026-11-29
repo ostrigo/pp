@@ -15,6 +15,7 @@ Restart=always
 RestartSec=3
 # Приложение должно укладываться в 150 МБ; лимит 300 МБ — страховка от утечек.
 MemoryMax=300M
+UMask=0077
 
 StandardOutput=journal
 StandardError=journal
