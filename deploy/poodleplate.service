@@ -1,0 +1,24 @@
+[Unit]
+Description=Poodle's Plate — дневник питания
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=poodle
+Group=poodle
+WorkingDirectory=/opt/poodleplate
+Environment="PATH=/opt/poodleplate/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+EnvironmentFile=-/opt/poodleplate/.env
+ExecStart=/opt/poodleplate/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers
+Restart=always
+RestartSec=3
+# Приложение должно укладываться в 150 МБ; лимит 300 МБ — страховка от утечек.
+MemoryMax=300M
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=poodleplate
+
+[Install]
+WantedBy=multi-user.target

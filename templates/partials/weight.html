@@ -1,0 +1,47 @@
+<article class="card card--weight">
+  <header class="card__head">
+    <h2 class="card__title">{{ icon('scale', 16) }} {{ t('weight.title') }}</h2>
+    <span class="badge">{{ t('weight.goal_badge', n=weight.goal|soft) }}</span>
+  </header>
+
+  <p class="weight__current {{ '' if weight.has_record else 'is-empty' }}">
+    {% if weight.has_record %}{{ weight.current|soft }}{% else %}{{ t('weight.no_value') }}{% endif %}
+    <span class="weight__unit">{{ t('unit.kg') }}</span>
+  </p>
+
+  <form class="weight__form" id="weight-form" data-day="{{ day }}">
+    <label class="field">
+      <span class="field__label">{{ t('weight.weight') }}</span>
+      <input class="input" type="number" step="0.1" min="20" max="400" name="weight_kg" inputmode="decimal"
+             value="{{ weight.current if weight.has_record else '' }}">
+    </label>
+    <label class="field">
+      <span class="field__label">{{ t('weight.waist') }}</span>
+      <input class="input" type="number" step="0.1" min="30" max="300" name="waist_cm" inputmode="decimal"
+             value="{{ weight.waist if weight.waist else '' }}">
+    </label>
+    <button class="btn btn--ghost" type="submit">{{ t('weight.save') }}</button>
+  </form>
+
+  <div class="weight__progress">
+    <div class="progress">
+      <div class="progress__fill progress__fill--accent" data-fill="{{ weight.progress }}"></div>
+    </div>
+    <p class="weight__scale">
+      <span>{{ t('weight.progress', start=weight.start|soft, goal=weight.goal|soft) }}</span>
+      <span class="muted">{{ weight.progress }}%</span>
+    </p>
+  </div>
+
+  <button class="link-btn" type="button" data-action="open-chart">{{ t('weight.chart_hint') }}</button>
+</article>
+
+<dialog class="sheet sheet--chart" id="chart-dialog">
+  <div class="sheet__head">
+    <h2>{{ t('weight.chart_title') }}</h2>
+    <button class="iconbtn" type="button" data-action="close-dialog" aria-label="{{ t('aria.close') }}">{{ icon('x', 18) }}</button>
+  </div>
+  <div class="sheet__body">
+    <div class="chart" id="weight-chart"></div>
+  </div>
+</dialog>

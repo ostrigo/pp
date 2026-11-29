@@ -1,0 +1,89 @@
+<dialog class="sheet" id="meal-dialog" data-day="{{ day }}" data-now="{{ now }}">
+  <form class="sheet__form" id="meal-form" novalidate>
+    <header class="sheet__head">
+      <h2 id="meal-dialog-title">{{ t('meals.new') }}</h2>
+      <button class="iconbtn" type="button" data-action="close-dialog" aria-label="{{ t('aria.close') }}">{{ icon('x', 18) }}</button>
+    </header>
+
+    <div class="sheet__body">
+      <div class="field">
+        <label class="field__label" for="meal-text">{{ t('meals.what_ate') }}</label>
+        <textarea class="input input--area" id="meal-text" maxlength="500" rows="2"
+                  placeholder="{{ t('meals.what_ate_placeholder') }}"></textarea>
+        <span class="field__counter" id="meal-counter">0 / 500</span>
+      </div>
+
+      <div class="field">
+        <span class="field__label">{{ t('meals.photo') }}</span>
+        <div class="photo-attach">
+          <input type="file" id="meal-photo-input" accept="image/*" hidden>
+          <button class="btn btn--ghost btn--xs" type="button" id="meal-photo-add">
+            {{ icon('camera', 16) }} {{ t('meals.photo_add') }}
+          </button>
+          <button class="btn btn--ghost btn--xs" type="button" id="meal-photo-remove" hidden>
+            {{ t('meals.photo_remove') }}
+          </button>
+          <span class="field__note" id="meal-photo-note">{{ t('meals.photo_hint') }}</span>
+        </div>
+        <div class="photo-preview" id="meal-photo-preview" hidden>
+          <img id="meal-photo-img" alt="{{ t('meals.photo') }}">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field__label" for="meal-time">{{ t('meals.time') }}</label>
+          <input class="input js-time" id="meal-time" type="text" inputmode="numeric"
+                 maxlength="5" placeholder="{{ t('header.time_placeholder') }}" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="field__label" for="meal-type">{{ t('meals.type') }}</label>
+          <select class="input" id="meal-type">
+            <option value="breakfast">{{ t('meals.breakfast') }}</option>
+            <option value="lunch">{{ t('meals.lunch') }}</option>
+            <option value="dinner">{{ t('meals.dinner') }}</option>
+            <option value="snack" selected>{{ t('meals.snack') }}</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="skeleton" id="meal-skeleton" hidden>{{ t('meals.parsing') }}</p>
+      <p class="form-error" id="meal-error" role="alert" hidden></p>
+
+      <div class="draft" id="meal-draft" hidden>
+        <p class="draft__note">{{ t('meals.draft_note') }}</p>
+        <div class="field">
+          <label class="field__label" for="draft-title">{{ t('meals.title_field') }}</label>
+          <input class="input" id="draft-title" type="text" maxlength="120">
+        </div>
+        <div class="table-wrap">
+          <table class="draft-table">
+            <thead>
+              <tr>
+                <th>{{ t('meals.name') }}</th>
+                <th>{{ t('meals.grams') }}</th>
+                <th>{{ t('meals.kcal') }}</th>
+                <th>{{ t('meals.protein') }}</th>
+                <th>{{ t('meals.fat') }}</th>
+                <th>{{ t('meals.carbs') }}</th>
+                <th><span class="visually-hidden">{{ t('common.delete') }}</span></th>
+              </tr>
+            </thead>
+            <tbody id="draft-rows"></tbody>
+          </table>
+        </div>
+        <div class="draft__foot">
+          <button class="btn btn--ghost btn--xs" type="button" id="draft-add">{{ t('meals.add_item') }}</button>
+          <span class="draft__total" id="draft-total">{{ t('meals.total') }}: 0</span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet__foot">
+      <button class="btn btn--ghost" type="button" id="meal-recognize">{{ icon('activity', 16) }} {{ t('meals.recognize') }}</button>
+      <button class="btn btn--ghost" type="button" id="meal-manual">{{ t('meals.manual') }}</button>
+      <button class="btn btn--ghost" type="button" id="meal-cancel">{{ t('common.cancel') }}</button>
+      <button class="btn btn--accent" type="submit" id="meal-save" disabled>{{ t('meals.save') }}</button>
+    </footer>
+  </form>
+</dialog>

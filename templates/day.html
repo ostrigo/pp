@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ day_label }} · {{ t('common.app_name') }}{% endblock %}
+
+{% block datenav %}
+<nav class="datenav" aria-label="{{ t('aria.pick_date') }}">
+  <a class="iconbtn iconbtn--sm" href="/day/{{ prev_iso|ddate }}" aria-label="{{ t('header.prev_day') }}">
+    {{ icon('chevron-left', 18) }}
+  </a>
+  <button class="datenav__label" type="button" data-action="open-date">
+    <span class="datenav__day">{{ day_label }}</span>
+    {% if is_today %}
+    <span class="datenav__tag">{{ t('header.today') }}</span>
+    {% elif day == yesterday %}
+    <span class="datenav__tag">{{ t('header.yesterday') }}</span>
+    {% endif %}
+  </button>
+  {% if next_iso %}
+  <a class="iconbtn iconbtn--sm" href="/day/{{ next_iso|ddate }}" aria-label="{{ t('header.next_day') }}">
+    {{ icon('chevron-right', 18) }}
+  </a>
+  {% else %}
+  <span class="iconbtn iconbtn--sm is-disabled" aria-hidden="true">{{ icon('chevron-right', 18) }}</span>
+  {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<section class="grid">
+  {% include "partials/dashboard.html" %}
+  {% include "partials/meals.html" %}
+  {% include "partials/weight.html" %}
+  {% include "partials/water.html" %}
+  {% include "partials/plan.html" %}
+</section>
+
+{% include "partials/meal-dialog.html" %}
+
+<dialog class="sheet sheet--date" id="date-dialog" data-today="{{ today }}" data-selected="{{ day }}">
+  <div class="sheet__head">
+    <h2>{{ t('header.pick_date') }}</h2>
+    <button class="iconbtn" type="button" data-action="close-dialog" aria-label="{{ t('aria.close') }}">{{ icon('x', 18) }}</button>
+  </div>
+  <div class="sheet__body">
+    <form class="date-form" id="date-form">
+      <input class="input js-date" id="date-input" type="text" inputmode="numeric" maxlength="10"
+             placeholder="{{ t('header.date_placeholder') }}" autocomplete="off"
+             aria-label="{{ t('header.date_placeholder') }}">
+      <button class="btn btn--accent" type="submit">{{ t('header.apply') }}</button>
+    </form>
+    <div class="calendar">
+      <div class="calendar__head">
+        <button class="iconbtn" type="button" data-action="cal-prev" aria-label="{{ t('header.prev_day') }}">{{ icon('chevron-left', 18) }}</button>
+        <span class="calendar__title" id="calendar-title"></span>
+        <button class="iconbtn" type="button" data-action="cal-next" aria-label="{{ t('header.next_day') }}">{{ icon('chevron-right', 18) }}</button>
+      </div>
+      <div class="calendar__grid" id="calendar-grid"></div>
+      <button class="btn btn--ghost btn--sm calendar__today" type="button" data-action="cal-today">
+        {{ icon('calendar', 16) }} {{ t('common.today') }}
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<button class="fab" type="button" data-action="add-meal">
+  {{ icon('plus', 20) }}<span>{{ t('meals.add_short') }}</span>
+</button>
+{% endblock %}

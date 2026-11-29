@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}{{ t('profile.title') }} · {{ t('common.app_name') }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">{{ t('profile.title') }}</h1>
+  <div class="page-head__actions">
+    <button class="btn btn--accent btn--sm" type="submit" form="profile-form">{{ t('profile.save') }}</button>
+    <a class="btn btn--ghost btn--sm" href="/day/{{ day|ddate }}">
+      {{ icon('arrow-left', 16) }} {{ t('nav.dashboard') }}
+    </a>
+  </div>
+</div>
+
+<form class="profile-grid" id="profile-form">
+  <section class="card">
+    <header class="card__head">
+      <h2 class="card__title">{{ icon('user', 16) }} {{ t('profile.main') }}</h2>
+    </header>
+    <div class="form-grid">
+      <label class="field field--wide">
+        <span class="field__label">{{ t('profile.language') }}</span>
+        <select class="input" name="language">
+          <option value="ru" {% if lang == 'ru' %}selected{% endif %}>{{ t('profile.language_ru') }}</option>
+          <option value="en" {% if lang == 'en' %}selected{% endif %}>{{ t('profile.language_en') }}</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.sex') }}</span>
+        <select class="input" name="sex">
+          <option value="male" {% if profile.sex != 'female' %}selected{% endif %}>{{ t('profile.sex_male') }}</option>
+          <option value="female" {% if profile.sex == 'female' %}selected{% endif %}>{{ t('profile.sex_female') }}</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.birth_date') }}</span>
+        <input class="input js-date" type="text" name="birth_date" inputmode="numeric" maxlength="10"
+               title="{{ t('profile.date_hint') }}" autocomplete="off"
+               placeholder="{{ t('header.date_placeholder') }}"
+               value="{{ profile.birth_date|ddate if profile.birth_date else '' }}">
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.height') }}</span>
+        <input class="input" type="number" step="0.5" min="50" max="300" name="height_cm"
+               value="{{ profile.height_cm or '' }}">
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.start_weight') }}</span>
+        <input class="input" type="number" step="0.1" min="20" max="400" name="start_weight_kg"
+               value="{{ profile.start_weight_kg or '' }}">
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.goal_weight') }}</span>
+        <input class="input" type="number" step="0.1" min="20" max="400" name="goal_weight_kg"
+               value="{{ profile.goal_weight_kg or '' }}">
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.goal_date') }}</span>
+        <input class="input js-date" type="text" name="goal_date" inputmode="numeric" maxlength="10"
+               title="{{ t('profile.date_hint') }}" autocomplete="off"
+               placeholder="{{ t('header.date_placeholder') }}"
+               value="{{ profile.goal_date|ddate if profile.goal_date else '' }}">
+      </label>
+
+      <label class="field field--wide">
+        <span class="field__label">{{ t('profile.activity') }}</span>
+        <select class="input" name="activity_level">
+          {% for level in activities %}
+          <option value="{{ level }}" {% if profile.activity_level == level %}selected{% endif %}>{{ t('profile.activity_' + level) }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <details class="activity-help field--wide" open>
+        <summary>{{ t('profile.activity_help') }}</summary>
+        <div class="table-wrap">
+          <table class="table table--compact">
+            <thead>
+              <tr>
+                <th>{{ t('profile.activity_level') }}</th>
+                <th>{{ t('profile.activity_coefficient') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for level, coefficient in activity_levels %}
+              <tr>
+                <td>{{ t('profile.activity_full_' + level) }}</td>
+                <td class="nowrap">{{ coefficient|trim }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <label class="field field--wide">
+        <span class="field__label">{{ t('profile.timezone') }}</span>
+        <select class="input" name="timezone">
+          {% for zone, label in timezones %}
+          <option value="{{ zone }}" {% if profile.timezone == zone %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.glass_ml') }}</span>
+        <input class="input" type="number" step="10" min="50" max="1000" name="glass_ml"
+               value="{{ profile.glass_ml }}">
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.water_target') }}</span>
+        <input class="input" type="number" step="100" min="100" max="10000" name="water_ml_target"
+               value="{{ profile.water_ml_target }}">
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.steps_target') }}</span>
+        <input class="input" type="number" step="500" min="0" max="200000" name="steps_target"
+               value="{{ profile.steps_target }}">
+      </label>
+    </div>
+  </section>
+
+  <section class="card card--targets">
+    <header class="card__head">
+      <h2 class="card__title">{{ icon('flame', 16) }} {{ t('profile.targets') }}</h2>
+      <button class="btn btn--ghost btn--xs" type="button" id="auto-targets">{{ t('profile.auto_targets') }}</button>
+    </header>
+    <div class="form-grid">
+      <label class="field field--wide">
+        <span class="field__label">{{ t('profile.goal_type') }}</span>
+        <select class="input" name="goal_type" id="goal-type">
+          {% for goal in goal_types %}
+          <option value="{{ goal }}" {% if profile.goal_type == goal %}selected{% endif %}>{{ t('profile.goal_' + goal) }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.bmr') }}</span>
+        <input class="input input--readonly" type="number" id="profile-bmr" value="{{ bmr }}" readonly>
+      </label>
+      <label class="field">
+        <span class="field__label">{{ t('profile.tdee') }}</span>
+        <input class="input input--readonly" type="number" id="profile-tdee" value="{{ tdee }}" readonly>
+      </label>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.kcal_target') }}</span>
+        <input class="input" type="number" step="1" min="1" name="kcal_target"
+               placeholder="—" value="{{ profile.kcal_target or '' }}">
+      </label>
+      <label class="field">
+        <span class="field__label">{{ t('profile.adjust_pct') }}</span>
+        <input class="input" type="number" step="1" min="0" max="20" name="calorie_adjust_pct"
+               value="{{ profile.calorie_adjust_pct|int }}"
+               {% if profile.goal_type == 'maintain' %}disabled{% endif %}>
+      </label>
+
+      <details class="formula field--wide" open>
+        <summary>{{ t('profile.calorie_help_title') }}</summary>
+        <p>
+          {{ t('profile.calorie_help_intro') }}<br>
+          {{ t('profile.calorie_help_loss') }}<br>
+          {{ t('profile.calorie_help_maintain') }}<br>
+          {{ t('profile.calorie_help_gain') }}
+        </p>
+        <p>{{ t('profile.calorie_help_macros') }}</p>
+      </details>
+
+      <label class="field">
+        <span class="field__label">{{ t('profile.protein') }}</span>
+        <input class="input" type="number" step="1" min="0" name="protein_g"
+               placeholder="—" value="{{ profile.protein_g or '' }}" readonly>
+        <span class="field__note" data-macro-note="protein">{{ macro_notes.protein }}</span>
+      </label>
+      <label class="field">
+        <span class="field__label">{{ t('profile.fat') }}</span>
+        <input class="input" type="number" step="1" min="0" name="fat_g"
+               placeholder="—" value="{{ profile.fat_g or '' }}" readonly>
+        <span class="field__note" data-macro-note="fat">{{ macro_notes.fat }}</span>
+      </label>
+      <label class="field">
+        <span class="field__label">{{ t('profile.carbs') }}</span>
+        <input class="input" type="number" step="1" min="0" name="carbs_g"
+               placeholder="—" value="{{ profile.carbs_g or '' }}" readonly>
+        <span class="field__note" data-macro-note="carbs">{{ macro_notes.carbs }}</span>
+      </label>
+    </div>
+  </section>
+</form>
+
+<div class="profile-actions">
+  <button class="btn btn--accent" type="submit" form="profile-form">{{ t('profile.save') }}</button>
+</div>
+
+<section class="card card--wide">
+  <header class="card__head">
+    <h2 class="card__title">{{ icon('log-out', 16) }} {{ t('profile.password_title') }}</h2>
+  </header>
+  <form class="form-grid" id="password-form">
+    <label class="field">
+      <span class="field__label">{{ t('profile.password_current') }}</span>
+      <input class="input" type="password" name="current_password" autocomplete="current-password">
+    </label>
+    <label class="field">
+      <span class="field__label">{{ t('profile.password_new') }}</span>
+      <input class="input" type="password" name="new_password" autocomplete="new-password" minlength="8">
+    </label>
+    <div class="field field--actions">
+      <button class="btn btn--ghost" type="submit">{{ t('profile.password_save') }}</button>
+      <button class="btn btn--ghost btn--danger" type="button" data-action="logout">{{ t('profile.logout') }}</button>
+    </div>
+  </form>
+</section>
+
+<dialog class="sheet sheet--date" id="field-date-dialog">
+  <div class="sheet__head">
+    <h2>{{ t('header.pick_date') }}</h2>
+    <button class="iconbtn" type="button" data-field-close aria-label="{{ t('aria.close') }}">{{ icon('x', 18) }}</button>
+  </div>
+  <div class="sheet__body">
+    <div class="calendar calendar--plain">
+      <div class="calendar__head calendar__head--selects">
+        <select class="input input--sm" id="field-calendar-month" aria-label="{{ t('calendar.month') }}"></select>
+        <select class="input input--sm" id="field-calendar-year" aria-label="{{ t('calendar.year') }}"></select>
+      </div>
+      <div class="calendar__grid" id="field-calendar-grid"></div>
+      <button class="btn btn--ghost btn--sm calendar__today" type="button" data-field-today>
+        {{ icon('calendar', 16) }} {{ t('common.today') }}
+      </button>
+    </div>
+  </div>
+</dialog>
+{% endblock %}

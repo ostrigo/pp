@@ -1,0 +1,24 @@
+# Замените example.com на свой домен перед установкой.
+example.com {
+	encode zstd gzip
+
+	# Безопасность: CSP запрещает внешние ресурсы и инлайн-скрипты.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# Статику отдаём напрямую, с вечным кешем и версией в URL.
+	handle /static/* {
+		root * /opt/poodleplate
+		file_server
+		header Cache-Control "public, max-age=31536000, immutable"
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8000
+	}
+}

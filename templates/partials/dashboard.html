@@ -1,0 +1,89 @@
+{% macro macro_row(kind, icon_name, name_key, fact, target, remaining, percent, hint) %}
+<div class="macro">
+  <span class="macro__icon">{{ icon(icon_name, 18) }}</span>
+  <div class="macro__main">
+    <div class="macro__top">
+      <span class="macro__name">{{ t(name_key) }}</span>
+      <span class="macro__value">
+        {{ fact|soft }} / {{ target|num }}
+        {% if kind == 'kcal' %}{{ t('unit.kcal') }}{% else %}{{ t('unit.g') }}{% endif %}
+      </span>
+    </div>
+    <div class="progress progress--macro">
+      <div class="progress__fill" data-fill="{{ 100 - percent }}" data-over="{{ 1 if remaining < 0 else 0 }}"></div>
+    </div>
+    <div class="macro__foot">
+      <span class="macro__left">
+        {% if remaining < 0 %}
+          {{ t('macro.over', n=(0 - remaining)|soft) }}
+        {% else %}
+          {{ t('macro.left', n=remaining|soft, percent=percent) }}
+        {% endif %}
+      </span>
+      <span class="macro__hint">{{ t(hint.key, n=hint.n|soft, unit=hint.unit) }}</span>
+    </div>
+  </div>
+  <span class="macro__check {{ 'is-over' if remaining < 0 else 'is-ok' }}" aria-hidden="true">
+    {% if remaining < 0 %}{{ icon('alert-triangle', 14) }}{% else %}{{ icon('check', 14) }}{% endif %}
+  </span>
+</div>
+{% endmacro %}
+
+<article class="card card--dashboard">
+  <header class="card__head">
+    <h2 class="card__title">{{ icon('activity', 16) }} {{ t('dashboard.title') }}</h2>
+    {% if day_started %}
+    <span class="chip chip--started">{{ icon('clock', 14) }} {{ t('dashboard.day_started', time=day_started) }}</span>
+    {% else %}
+    <button class="btn btn--ghost btn--xs" type="button" data-action="start-day" data-day="{{ day }}">
+      {{ icon('clock', 14) }} {{ t('dashboard.start_day') }}
+    </button>
+    {% endif %}
+  </header>
+
+  <div class="dashboard">
+    <div class="dashboard__ring">
+      <div class="ring {{ 'is-over' if ring.over }}">
+        <svg viewBox="0 0 128 128" class="ring__svg" role="img"
+             aria-label="{{ t('dashboard.ring_label') }}: {{ ring.percent }}%">
+          <circle class="ring__track" cx="64" cy="64" r="54"></circle>
+          <circle class="ring__progress" cx="64" cy="64" r="54"
+                  stroke-dasharray="339.29" stroke-dashoffset="{{ ring.dash }}"></circle>
+        </svg>
+        <div class="ring__center">
+          <span class="ring__value">{{ totals.kcal|num }}</span>
+          <span class="ring__caption">{{ t('dashboard.kcal_eaten') }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard__left">
+      <p class="dayleft {{ 'is-over' if remaining.kcal < 0 else '' }}">
+        {% if remaining.kcal < 0 %}
+          {{ t('dashboard.over', n=(0 - remaining.kcal)|num) }}
+        {% else %}
+          {{ t('dashboard.left', n=remaining.kcal|num) }}
+        {% endif %}
+      </p>
+      <p class="dayleft__meta">{{ t('dashboard.of_target', target=targets.kcal|num, eaten=totals.kcal|num) }}</p>
+      <div class="chips">
+        <span class="chip">{{ t('dashboard.tdee', n=tdee|num) }}</span>
+        <span class="chip">
+          {% if balance >= 0 %}
+          {{ t('dashboard.deficit', n=balance|num) }}
+          {% else %}
+          {{ t('dashboard.surplus', n=(0 - balance)|num) }}
+          {% endif %}
+        </span>
+        <span class="chip">{{ t('dashboard.meals', n=meals_count) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="macros">
+    {{ macro_row('kcal', 'flame', 'macro.kcal', totals.kcal, targets.kcal, remaining.kcal, percents.kcal, hints.kcal) }}
+    {{ macro_row('protein', 'beef', 'macro.protein', totals.protein, targets.protein, remaining.protein, percents.protein, hints.protein) }}
+    {{ macro_row('fat', 'droplet', 'macro.fat', totals.fat, targets.fat, remaining.fat, percents.fat, hints.fat) }}
+    {{ macro_row('carbs', 'wheat', 'macro.carbs', totals.carbs, targets.carbs, remaining.carbs, percents.carbs, hints.carbs) }}
+  </div>
+</article>

@@ -1,0 +1,24 @@
+<article class="card card--water">
+  <header class="card__head">
+    <h2 class="card__title">{{ icon('droplet', 16) }} {{ t('water.title') }}</h2>
+    <span class="badge">{{ t('water.goal_badge', n=water.target_liters) }}</span>
+  </header>
+
+  <div class="water" data-day="{{ day }}" data-glass="{{ water.glass_ml }}"
+       data-ml="{{ water.ml }}" data-target-ml="{{ water.target_ml }}">
+    <p class="water__value"><span id="water-liters">{{ water.liters }}</span><span class="water__unit">{{ t('unit.l') }}</span></p>
+    <p class="water__of">{{ t('water.of', n=water.target_liters, glass=water.glass_ml) }}</p>
+    <div class="progress progress--water">
+      <div class="progress__fill progress__fill--water" id="water-bar" data-fill="{{ water.percent }}"></div>
+    </div>
+    <div class="stepper">
+      <button class="iconbtn iconbtn--round" type="button" data-action="water-down"
+              aria-label="{{ t('aria.water_minus') }}">{{ icon('minus', 18) }}</button>
+      <span class="stepper__label" id="water-glasses">
+        {% if water.glasses %}{{ t('water.glasses', n=water.glasses) }}{% else %}{{ t('water.first') }}{% endif %}
+      </span>
+      <button class="iconbtn iconbtn--round" type="button" data-action="water-up"
+              aria-label="{{ t('aria.water_plus') }}">{{ icon('plus', 18) }}</button>
+    </div>
+  </div>
+</article>

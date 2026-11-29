@@ -1,0 +1,73 @@
+<article class="card card--meals">
+  <header class="card__head">
+    <h2 class="card__title">{{ icon('utensils', 16) }} {{ t('meals.title') }}
+      <span class="card__count">{{ meals_count }}</span>
+    </h2>
+    <label class="sort">
+      <span class="sort__label">{{ t('meals.title') }}</span>
+      <select class="select select--sm" id="meals-sort">
+        <option value="time">{{ t('meals.sort_time') }}</option>
+        <option value="kcal">{{ t('meals.sort_kcal') }}</option>
+      </select>
+    </label>
+  </header>
+
+  <div class="meals" id="meals-list" data-day="{{ day }}">
+    {% for group in meal_groups %}
+    <section class="meal-group" data-meal-type="{{ group.type }}">
+      <header class="meal-group__head">
+        <span class="meal-group__title">{{ t('meals.' + group.type) }}</span>
+        <span class="meal-group__count">{{ group.count }}</span>
+        <span class="meal-group__kcal">{{ group.kcal|num }} {{ t('unit.kcal') }}</span>
+      </header>
+      {% for meal in group.meals %}
+      <article class="meal" data-id="{{ meal.id }}" data-kcal="{{ meal.totals.kcal }}" data-title="{{ meal.title }}">
+        <button class="meal__head" type="button" data-action="toggle-meal" aria-expanded="false">
+          <span class="meal__time">{{ meal.time }}</span>
+          <span class="meal__title">{{ meal.title }}</span>
+          <span class="meal__type">{{ t('meals.' + meal.meal_type) }}</span>
+          <span class="meal__kcal">{{ meal.totals.kcal|num }} {{ t('unit.kcal') }}</span>
+        </button>
+        <p class="meal__macros">
+          {{ t('meals.protein') }} {{ meal.totals.protein|soft }} ·
+          {{ t('meals.fat') }} {{ meal.totals.fat|soft }} ·
+          {{ t('meals.carbs') }} {{ meal.totals.carbs|soft }}
+        </p>
+        <div class="meal__body" hidden>
+          {% if meal.has_photo %}
+          <a class="meal__photo" href="/api/meals/{{ meal.id }}/photo" target="_blank" rel="noopener">
+            <img src="/api/meals/{{ meal.id }}/photo" alt="{{ t('meals.photo_alt') }}" loading="lazy">
+          </a>
+          {% endif %}
+          <ul class="meal__items">
+            {% for item in meal['items'] %}
+            <li class="meal__item {{ 'is-warn' if item.check_values or item.low_confidence else '' }}"
+                {% if item.check_values %}title="{{ t('meals.check_values') }}"{% elif item.low_confidence %}title="{{ t('meals.low_confidence') }}"{% endif %}>
+              <span class="meal__item-name">{{ item.name }}</span>
+              <span>{{ item.grams|soft }} {{ t('unit.g') }}</span>
+              <span>{{ item.kcal|soft }} {{ t('unit.kcal') }}</span>
+            </li>
+            {% else %}
+            <li class="meal__item">{{ t('meals.no_items') }}</li>
+            {% endfor %}
+          </ul>
+          <div class="meal__actions">
+            <button class="btn btn--ghost btn--xs" type="button" data-action="edit-meal" data-id="{{ meal.id }}">{{ t('common.edit') }}</button>
+            <button class="btn btn--ghost btn--xs" type="button" data-action="repeat-meal" data-id="{{ meal.id }}">{{ t('meals.repeat') }}</button>
+            <button class="btn btn--ghost btn--xs btn--danger" type="button" data-action="delete-meal" data-id="{{ meal.id }}" data-title="{{ meal.title }}">{{ t('common.delete') }}</button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+
+  {% if not meals %}
+  <p class="meals__empty muted">{{ t('meals.empty') }}</p>
+  {% endif %}
+
+  <button class="empty-add" type="button" data-action="add-meal">
+    {{ icon('plus', 18) }}<span>{{ t('meals.add_short') }}</span>
+  </button>
+</article>

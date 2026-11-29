@@ -1,0 +1,33 @@
+<article class="card card--plan">
+  <header class="card__head">
+    <h2 class="card__title">{{ icon('target', 16) }} {{ t('plan.title') }}</h2>
+    <span class="badge">{{ t('plan.goal_badge', date=plan.goal_date_label) }}</span>
+  </header>
+
+  <div class="steps" data-day="{{ day }}">
+    <div class="steps__head">
+      <span class="steps__label">{{ icon('footprints', 16) }} {{ t('plan.steps') }}</span>
+      <span class="steps__value"><span id="steps-value">{{ steps.value|num }}</span> / {{ steps.target|num }}</span>
+    </div>
+    <div class="progress">
+      <div class="progress__fill" id="steps-bar" data-fill="{{ steps.percent }}"></div>
+    </div>
+    <div class="steps__controls">
+      <button class="iconbtn iconbtn--round" type="button" data-action="steps-down"
+              aria-label="{{ t('aria.steps_minus') }}">{{ icon('minus', 18) }}</button>
+      <input class="input input--steps" type="number" id="steps-input" value="{{ steps.value }}"
+             min="0" max="200000" step="100" inputmode="numeric" aria-label="{{ t('plan.steps') }}">
+      <button class="iconbtn iconbtn--round" type="button" data-action="steps-up"
+              aria-label="{{ t('aria.steps_plus') }}">{{ icon('plus', 18) }}</button>
+    </div>
+    <p class="muted">{{ t('plan.steps_target', n=steps.target|num) }}</p>
+  </div>
+
+  <div class="plan">
+    <p class="plan__day">{{ t('plan.day_of', index=plan.index, total=plan.total) }}</p>
+    <div class="progress">
+      <div class="progress__fill progress__fill--accent" data-fill="{{ plan.percent }}"></div>
+    </div>
+    <p class="muted">{{ t('plan.rate', n=plan.rate|num(2)) }}</p>
+  </div>
+</article>

@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin.title') }} · {{ t('common.app_name') }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">{{ t('admin.title') }}</h1>
+  <button class="btn btn--ghost btn--sm" type="button" data-action="logout">
+    {{ icon('log-out', 16) }} {{ t('profile.logout') }}
+  </button>
+</div>
+
+<section class="card">
+  <header class="card__head">
+    <h2 class="card__title">{{ icon('users', 16) }} {{ t('admin.users') }}</h2>
+  </header>
+
+  <form class="inline-form" id="create-user-form">
+    <label class="field">
+      <span class="field__label">{{ t('admin.login') }}</span>
+      <input class="input" type="text" name="login" required minlength="3" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field__label">{{ t('admin.display_name') }}</span>
+      <input class="input" type="text" name="display_name" required autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field__label">{{ t('admin.password') }}</span>
+      <input class="input" type="text" name="password" required minlength="8" autocomplete="new-password">
+    </label>
+    <label class="field">
+      <span class="field__label">{{ t('admin.role') }}</span>
+      <select class="input" name="role">
+        <option value="user">{{ t('admin.role_user') }}</option>
+        <option value="admin">{{ t('admin.role_admin') }}</option>
+      </select>
+    </label>
+    <button class="btn btn--accent" type="submit">{{ t('admin.create') }}</button>
+  </form>
+
+  <div class="table-filters" id="users-filters">
+    <p class="table-filters__title">{{ t('admin.filter') }}</p>
+    <label class="field">
+      <span class="field__label">{{ t('admin.login') }}</span>
+      <input class="input input--sm" type="search" data-filter="login" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field__label">{{ t('admin.display_name') }}</span>
+      <input class="input input--sm" type="search" data-filter="name" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field__label">{{ t('admin.role') }}</span>
+      <select class="input input--sm" data-filter="role">
+        <option value="">{{ t('admin.filter_all') }}</option>
+        <option value="admin">{{ t('admin.role_admin') }}</option>
+        <option value="user">{{ t('admin.role_user') }}</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field__label">{{ t('admin.status') }}</span>
+      <select class="input input--sm" data-filter="status">
+        <option value="">{{ t('admin.filter_all') }}</option>
+        <option value="1">{{ t('admin.active') }}</option>
+        <option value="0">{{ t('admin.inactive') }}</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field__label">{{ t('admin.created_at') }}</span>
+      <input class="input input--sm js-date" type="text" data-filter="created" maxlength="10"
+             placeholder="{{ t('header.date_placeholder') }}" autocomplete="off">
+    </label>
+    <button class="btn btn--ghost btn--sm" type="button" id="users-filter-reset">
+      {{ t('admin.reset_filters') }}
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table" id="users-table">
+      <thead>
+        <tr>
+          <th>
+            <button class="th-sort" type="button" data-sort="login">{{ t('admin.login') }}<span class="th-sort__arrow" aria-hidden="true"></span></button>
+          </th>
+          <th>
+            <button class="th-sort" type="button" data-sort="name">{{ t('admin.display_name') }}<span class="th-sort__arrow" aria-hidden="true"></span></button>
+          </th>
+          <th>
+            <button class="th-sort" type="button" data-sort="role">{{ t('admin.role') }}<span class="th-sort__arrow" aria-hidden="true"></span></button>
+          </th>
+          <th>
+            <button class="th-sort" type="button" data-sort="status">{{ t('admin.status') }}<span class="th-sort__arrow" aria-hidden="true"></span></button>
+          </th>
+          <th>
+            <button class="th-sort" type="button" data-sort="created">{{ t('admin.created_at') }}<span class="th-sort__arrow" aria-hidden="true"></span></button>
+          </th>
+          <th>{{ t('admin.meals_count') }}</th>
+          <th>{{ t('admin.actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in users %}
+        <tr data-login="{{ item.login }}" data-name="{{ item.display_name }}"
+            data-role="{{ item.role }}" data-status="{{ item.is_active }}"
+            data-created="{{ item.created_at }}" data-created-day="{{ item.created_day }}">
+          <td>{{ item.login }}</td>
+          <td>{{ item.display_name }}</td>
+          <td>{{ t('admin.role_' + item.role) }}</td>
+          <td>
+            <span class="status {{ 'status--on' if item.is_active else 'status--off' }}">
+              {{ t('admin.active') if item.is_active else t('admin.inactive') }}
+            </span>
+          </td>
+          <td class="nowrap">{{ item.created_label }}</td>
+          <td>{{ item.meals_count }}</td>
+          <td>
+            <div class="table__actions">
+            {% if item.id == current_user_id %}
+            <span class="muted">{{ t('admin.self') }}</span>
+            {% else %}
+            <button class="btn btn--ghost btn--xs" type="button" data-action="reset-password"
+                    data-id="{{ item.id }}" data-login="{{ item.login }}">{{ t('admin.reset_password') }}</button>
+            <button class="btn btn--ghost btn--xs" type="button" data-action="toggle-user" data-id="{{ item.id }}">
+              {{ t('admin.deactivate') if item.is_active else t('admin.activate') }}
+            </button>
+            <button class="btn btn--ghost btn--xs btn--danger" type="button" data-action="delete-user"
+                    data-id="{{ item.id }}" data-login="{{ item.login }}">{{ t('admin.delete_user') }}</button>
+            {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr id="users-empty" hidden>
+          <td colspan="7" class="muted">{{ t('admin.nothing_found') }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <header class="card__head">
+    <h2 class="card__title">{{ icon('list', 16) }} {{ t('admin.journal') }}</h2>
+    <a class="btn btn--ghost btn--xs" href="/admin{% if not errors_only %}?errors_only=1{% endif %}">
+      {{ t('admin.errors_only') }}{% if errors_only %} ✓{% endif %}
+    </a>
+  </header>
+
+  {% if journal %}
+  <div class="journal">
+    {% for row in journal %}
+    <details class="journal__item">
+      <summary class="journal__summary">
+        <span class="journal__time">{{ row.created_label }}</span>
+        <span class="journal__user">{{ row.user_login }}</span>
+        <span class="status {{ 'status--on' if row.parsed_ok else 'status--off' }}">
+          {{ t('admin.ok') if row.parsed_ok else t('admin.fail') }}
+        </span>
+        <span class="muted">{{ row.http_status or '—' }}</span>
+        <span class="muted">{{ t('admin.ms', n=row.latency_ms or 0) }}</span>
+        {% if not row.parsed_ok and row.error_label %}<span class="journal__error">{{ row.error_label }}</span>{% endif %}
+      </summary>
+      <div class="journal__body">
+        <h3>{{ t('admin.input_text') }}</h3>
+        <pre class="pre">{{ row.input_text }}</pre>
+        <h3>{{ t('admin.raw_response') }}</h3>
+        <pre class="pre">{{ row.raw_response }}</pre>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">{{ t('admin.no_records') }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <header class="card__head">
+    <h2 class="card__title">{{ icon('settings', 16) }} {{ t('admin.system') }}</h2>
+  </header>
+  <dl class="system">
+    <div class="system__row">
+      <dt>{{ t('admin.db_size') }}</dt>
+      <dd>{{ system.db_mb }} {{ t('unit.mb') }}</dd>
+    </div>
+    <div class="system__row">
+      <dt>{{ t('admin.disk_free') }}</dt>
+      <dd>{{ system.disk_free_gb }} {{ t('unit.gb') }}</dd>
+    </div>
+    <div class="system__row">
+      <dt>{{ t('admin.version') }}</dt>
+      <dd>{{ system.version }}</dd>
+    </div>
+  </dl>
+  <a class="btn btn--ghost" href="/admin/backup">{{ icon('download', 16) }} {{ t('admin.download_backup') }}</a>
+</section>
+
+<dialog class="sheet" id="delete-dialog">
+  <form class="sheet__form" id="delete-form">
+    <header class="sheet__head">
+      <h2>{{ t('admin.delete_title') }}</h2>
+      <button class="iconbtn" type="button" data-close="delete" aria-label="{{ t('aria.close') }}">{{ icon('x', 18) }}</button>
+    </header>
+    <div class="sheet__body">
+      <p class="muted" id="delete-text"></p>
+      <label class="field">
+        <span class="field__label">{{ t('admin.admin_password') }}</span>
+        <input class="input" type="password" id="delete-password" autocomplete="current-password" required>
+      </label>
+      <p class="form-error" id="delete-error" role="alert" hidden></p>
+    </div>
+    <footer class="sheet__foot">
+      <button class="btn btn--ghost" type="button" data-close="delete">{{ t('common.cancel') }}</button>
+      <button class="btn btn--danger" type="submit">{{ t('common.delete') }}</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="reset-dialog">
+  <form class="sheet__form" id="reset-form">
+    <header class="sheet__head">
+      <h2>{{ t('admin.reset_title') }}</h2>
+      <button class="iconbtn" type="button" data-close="reset" aria-label="{{ t('aria.close') }}">{{ icon('x', 18) }}</button>
+    </header>
+    <div class="sheet__body">
+      <p class="muted" id="reset-text"></p>
+      <p class="form-error" id="reset-error" role="alert" hidden></p>
+    </div>
+    <footer class="sheet__foot">
+      <button class="btn btn--ghost" type="button" data-close="reset">{{ t('common.cancel') }}</button>
+      <button class="btn btn--accent" type="submit">{{ t('admin.reset_password') }}</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="password-dialog">
+  <div class="sheet__form">
+    <header class="sheet__head">
+      <h2>{{ t('admin.password_title') }}</h2>
+      <button class="iconbtn" type="button" data-close="password" aria-label="{{ t('aria.close') }}">{{ icon('x', 18) }}</button>
+    </header>
+    <div class="sheet__body">
+      <p class="muted" id="password-text"></p>
+      <div class="password-row">
+        <input class="input password-value" type="text" id="password-value" readonly>
+        <button class="btn btn--ghost" type="button" id="password-copy">
+          {{ icon('copy', 16) }} {{ t('admin.copy_password') }}
+        </button>
+      </div>
+      <p class="muted">{{ t('admin.password_hint') }}</p>
+    </div>
+    <footer class="sheet__foot">
+      <button class="btn btn--accent" type="button" data-close="password">{{ t('common.close') }}</button>
+    </footer>
+  </div>
+</dialog>
+{% endblock %}

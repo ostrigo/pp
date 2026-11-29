@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login.title') }} · {{ t('common.app_name') }}{% endblock %}
+
+{% block topbar %}{% endblock %}
+
+{% block content %}
+<section class="login">
+  <div class="login__card card">
+    <div class="login__brand">
+      <img class="brand__icon" src="{{ asset('icons/poodleplate-icon-192.png') }}" alt="" width="30" height="30">
+      <span class="brand__name">{{ t('common.app_name') }}</span>
+    </div>
+    <h1 class="login__title">{{ t('login.title') }}</h1>
+    <form id="login-form" class="login__form" novalidate>
+      <label class="field">
+        <span class="field__label">{{ t('login.login') }}</span>
+        <input class="input" type="text" id="login" name="login" autocomplete="username" required autofocus>
+      </label>
+      <label class="field">
+        <span class="field__label">{{ t('login.password') }}</span>
+        <input class="input" type="password" id="password" name="password" autocomplete="current-password" required>
+      </label>
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+      <button class="btn btn--accent btn--block" type="submit">{{ t('login.submit') }}</button>
+    </form>
+    <p class="login__hint">{{ t('login.only_admin') }}</p>
+  </div>
+</section>
+{% endblock %}

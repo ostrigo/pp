@@ -1,0 +1,12 @@
+# Локальные данные и секреты не коммитим.
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.tmp/
+.acl-recovery/
