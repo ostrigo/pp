@@ -200,6 +200,7 @@ svg {
   background: var(--topbar-bg);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .brand {
@@ -1386,11 +1387,6 @@ select.input {
 /* На странице админки карточки разделены отступом 5 px. */
 .admin-page .card {
   margin-bottom: 5px;
-}
-
-/* Шапка админки — такая же скруглённая, как карточки ниже. */
-.admin-page .topbar {
-  border-radius: var(--radius);
 }
 
 /* На админке нет плавающей кнопки, поэтому большой нижний отступ не нужен. */
