@@ -247,6 +247,7 @@ svg {
   display: flex;
   justify-content: center;
   min-width: 0;
+  padding: 5px;
 }
 
 .datenav {

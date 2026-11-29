@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-APP_VERSION = "1.1.2"
+APP_VERSION = "1.1.3"
 
 
 def _flag(name: str, default: str = "false") -> bool:
